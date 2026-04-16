@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaGuard – Fake Account Detector</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Optional: Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>INSTAGUARD</h2>
+        </div>
+        <ul class="nav-links">
+            <li class="active" data-target="home"><i class="fa-solid fa-house"></i> Home</li>
+            <li data-target="predict"><i class="fa-solid fa-magnifying-glass"></i> Predict</li>
+            <li data-target="compare"><i class="fa-solid fa-chart-simple"></i> Model Comparison</li>
+            <li data-target="visualize"><i class="fa-solid fa-chart-line"></i> Visualizations</li>
+            <li data-target="about"><i class="fa-solid fa-circle-info"></i> About</li>
+        </ul>
+        <div class="sidebar-footer">
+            Built with Flask & JS
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content">
+
+        <!-- SECTION: HOME -->
+        <section id="home" class="page-section active">
+            <div class="hero-card">
+                <h1>🛡️ InstaGuard</h1>
+                <p>Detect fake Instagram accounts instantly using Machine Learning. Powered by Logistic Regression,
+                    Random Forest & XGBoost.</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h2>3</h2>
+                    <p>ML Models</p>
+                </div>
+                <div class="metric-card">
+                    <h2>10</h2>
+                    <p>Features</p>
+                </div>
+                <div class="metric-card">
+                    <h2 id="home-samples">-</h2>
+                    <p>Training Samples</p>
+                </div>
+                <div class="metric-card">
+                    <h2 id="home-accuracy">-</h2>
+                    <p>Best Accuracy</p>
+                </div>
+            </div>
+
+            <div class="info-container">
+                <h3>How It Works</h3>
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <div><strong>Collect Features</strong> — Enter 10 profile attributes like follower count, bio
+                        length, profile picture status, etc.</div>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <div><strong>ML Analysis</strong> — Three trained models analyze the feature pattern simultaneously.
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <div><strong>Prediction</strong> — Get an instant Real or Fake verdict with a confidence score.
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">4</div>
+                    <div><strong>Compare</strong> — Review model performance metrics and visualizations.</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SECTION: PREDICT -->
+        <section id="predict" class="page-section">
+            <div class="hero-card compact">
+                <h1>🔍 Predict Account Authenticity</h1>
+                <p>Fill in the profile features below and click <strong>Analyze</strong>.</p>
+            </div>
+
+            <form id="prediction-form" class="form-grid">
+                <!-- Column 1 -->
+                <div class="form-column">
+                    <div class="form-group">
+                        <label>Has Profile Picture?</label>
+                        <select id="feat_profile_pic">
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Digit Ratio in Username (0.0 to 1.0)</label>
+                        <input type="number" id="feat_nums_in_username" step="0.01" min="0" max="1" value="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Words in Full Name</label>
+                        <input type="number" id="feat_fullname_words" min="0" max="10" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label>Name == Username?</label>
+                        <select id="feat_name_equals_username">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Bio Length (chars)</label>
+                        <input type="number" id="feat_description_length" min="0" max="1000" value="80">
+                    </div>
+                </div>
+                <!-- Column 2 -->
+                <div class="form-column">
+                    <div class="form-group">
+                        <label>Has External URL?</label>
+                        <select id="feat_external_url">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Private Account?</label>
+                        <select id="feat_private">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Posts</label>
+                        <input type="number" id="feat_num_posts" min="0" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Followers</label>
+                        <input type="number" id="feat_num_followers" min="0" value="500">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Following</label>
+                        <input type="number" id="feat_num_following" min="0" value="300">
+                    </div>
+                </div>
+
+                <div class="form-fullwidth">
+                    <div class="form-group">
+                        <label>Choose Model</label>
+                        <select id="model_choice">
+                            <option value="Logistic Regression">Logistic Regression</option>
+                            <option value="Random Forest">Random Forest</option>
+                            <option value="XGBoost" selected>XGBoost</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn" id="analyze-btn">🚀 Analyze Account</button>
+                </div>
+            </form>
+
+            <div id="result-container" class="hidden">
+                <hr class="divider">
+                <h3>🎯 Prediction Result</h3>
+                <div class="result-grid">
+                    <div class="result-badge" id="verdict-badge">
+                        <!-- REAL OR FAKE BADGE INJECTED HERE -->
+                    </div>
+                    <div class="result-stats">
+                        <p><strong>Model:</strong> <span id="res-model"></span></p>
+                        <p><strong>Confidence:</strong> <span id="res-confidence"></span>%</p>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="res-progress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MODEL COMPARISON -->
+        <section id="compare" class="page-section">
+            <div class="hero-card compact">
+                <h1>📊 Model Comparison</h1>
+                <p>Side-by-side performance of all three classifiers on the test set.</p>
+            </div>
+
+            <div class="table-container">
+                <table id="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1 Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>📈 Visual Comparison</h3>
+            <div class="chart-container">
+                <canvas id="metricsChart"></canvas>
+            </div>
+        </section>
+
+        <!-- SECTION: VISUALIZATIONS -->
+        <section id="visualize" class="page-section">
+            <div class="hero-card compact">
+                <h1>📈 Visualizations</h1>
+                <p>Confusion matrices & feature importance analysis.</p>
+            </div>
+
+            <h3>🌲 Feature Importance (Random Forest)</h3>
+            <div class="chart-container">
+                <canvas id="featureImportanceChart"></canvas>
+            </div>
+
+            <hr class="divider">
+
+            <h3>📊 Dataset Class Distribution</h3>
+            <div class="chart-container pie-container">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </section>
+
+        <!-- SECTION: ABOUT -->
+        <section id="about" class="page-section">
+            <div class="hero-card compact">
+                <h1>ℹ️ About This Project</h1>
+                <p>Team information & project details.</p>
+            </div>
+
+            <div class="about-grid">
+                <div class="info-box">
+                    <h3>🎓 Project Details</h3>
+                    <p><strong>Title:</strong> Instagram Fake Account Detection using Machine Learning</p>
+                    <p><strong>Subject:</strong> Machine Learning Mini Project</p>
+                    <p><strong>Academic Year:</strong> 2025-26</p>
+                </div>
+                <div class="info-box">
+                    <h3>Project Done by</h3>
+                    <ul>
+                        <li>Shanmuga sundaram M — <em>Roll No: 2117240070294</em></li>
+
+                    </ul>
+                </div>
+                <div class="info-box" style="grid-column: span 2;">
+                    <h3>🏫 College Information</h3>
+                    <p><strong>College:</strong> Rajalakshmi Institute of Technology</p>
+                    <p><strong>Department:</strong> Artificial Intelligence and Data Science</p>
+                </div>
+            </div>
+
+            <hr class="divider">
+            <div class="footer">
+                🛡️ InstaGuard – Instagram Fake Account Detection · Built using Flask & Vanilla JS
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
